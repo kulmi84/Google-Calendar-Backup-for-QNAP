@@ -1,6 +1,8 @@
 # Google Calendar Backup for QNAP
 
-## Neu in 1.0.5 (Build 1412.1): QTS-Hintergrundaufgaben
+## Neu in 1.0.5 (Build 1412.2): QTS-Hintergrundaufgaben
+
+Die Kopfzeile zeigt die tatsächlich installierte Versions- und Buildnummer sowie das originale QPKG-App-Icon.
 
 Laufende manuelle und geplante Sicherungen werden für das native QTS-Menü **Hintergrundaufgaben** bereitgestellt. Der Fortschritt entspricht den bereits abgearbeiteten Kalendern (auch fehlgeschlagene Versuche), nicht der geschätzten Download-Zeit. Nach Abschluss verschwindet der Eintrag beim nächsten Abruf. Die Aufgabenliste enthält keine Kalendernamen, URLs, Dateipfade oder Sicherungsinhalte. Die Integration ist lokal automatisiert getestet; die Bestätigung im nativen QTS-Menü auf NAS04-MD steht noch aus. Details: [Release-Hinweise 1.0.5](docs/releases/1.0.5.md).
 

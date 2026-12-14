@@ -20,7 +20,14 @@ const PORT = Number(process.env.GCB_PORT || 19884);
 const HOST = process.env.GCB_HOST || '127.0.0.1';
 const QNAP_MODE = process.env.GCB_QNAP_MODE === '1';
 const PROXY_PATH = String(process.env.GCB_PROXY_PATH || '/GoogleCalendarBackup').replace(/\/$/, '');
-const APP_VERSION = require('../package.json').version;
+const { version: APP_VERSION, build: APP_BUILD } = require('../package.json');
+// The installed asset is copied from the same PNG used by QTS App Center.
+// Keep a source-tree fallback for development without staging a QPKG.
+const packagedIcon = path.join(PUBLIC_DIR, 'app-icon.png');
+const iconBase64 = fs.existsSync(packagedIcon)
+  ? fs.readFileSync(packagedIcon).toString('base64')
+  : fs.readFileSync(path.join(ROOT, 'qpkg/icons/GoogleCalendarBackup.png.b64'), 'utf8').replace(/\s/g, '');
+const APP_ICON = `data:image/png;base64,${iconBase64}`;
 
 let config = loadConfig(DATA_DIR);
 let runs = [];
@@ -122,7 +129,7 @@ function serveStatic(req, res, pathname) {
   const requested = pathname === '/' ? 'index.html' : pathname.replace(/^\//, '');
   const file = path.resolve(PUBLIC_DIR, requested);
   if (!file.startsWith(`${PUBLIC_DIR}${path.sep}`) || !fs.existsSync(file)) return false;
-  const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
+  const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' };
 
   // QTS kann den Proxy-Pfad je nach Aufrufart verändern. Die Oberfläche wird
   // deshalb als ein einziges HTML-Dokument ausgeliefert und benötigt keine
@@ -132,7 +139,10 @@ function serveStatic(req, res, pathname) {
     const script = fs.readFileSync(path.join(PUBLIC_DIR, 'app.js'), 'utf8');
     const html = fs.readFileSync(file, 'utf8')
       .replace('<link rel="stylesheet" href="/GoogleCalendarBackup/styles.css">', `<style>${css}</style>`)
-      .replace('<script src="/GoogleCalendarBackup/app.js"></script>', `<script>${script}</script>`);
+      .replace('<script src="/GoogleCalendarBackup/app.js"></script>', `<script>${script}</script>`)
+      .replaceAll('__GCB_APP_ICON__', APP_ICON)
+      .replaceAll('__GCB_VERSION__', APP_VERSION)
+      .replaceAll('__GCB_BUILD__', APP_BUILD);
     res.writeHead(200, { 'Content-Type': types['.html'], 'Cache-Control': 'no-cache' });
     res.end(html);
     return true;
@@ -222,7 +232,7 @@ const server = http.createServer((req, res) => {
   if (['/config', '/status', '/folders', '/calendar', '/run', '/test-warning', '/qts-tasks'].includes(pathname)) {
     pathname = `/api${pathname}`;
   }
-  if (pathname === '/health' && req.method === 'GET') return json(res, 200, { ok: true, version: APP_VERSION });
+  if (pathname === '/health' && req.method === 'GET') return json(res, 200, { ok: true, version: APP_VERSION, build: APP_BUILD });
   if (pathname.startsWith('/api/')) return void api(req, res, pathname, requestUrl.searchParams);
   if (!serveStatic(req, res, pathname)) {
     console.warn(`Unbekannte Route: ${req.method} ${pathname}`);

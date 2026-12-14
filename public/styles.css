@@ -17,11 +17,11 @@ body { margin: 0; background: var(--bg); color: var(--text); }
 header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
 header h1 { margin: 0; font-size: clamp(23px, 4vw, 32px); letter-spacing: -.03em; }
 header p, .section-title p, .modal-head p { margin: 4px 0 0; color: var(--muted); }
-.calendar-logo { width: 50px; height: 50px; flex: 0 0 50px; position: relative; display: grid; place-items: end center; padding-bottom: 5px; border-radius: 12px; background: #fff; border: 1px solid #e0e4e8; box-shadow: 0 4px 12px rgba(20,34,48,.08); overflow: hidden; color: #4285f4; font-size: 20px; font-weight: 800; }
-.calendar-logo::before { content: ""; position: absolute; inset: 0 0 auto; height: 17px; background: #4285f4; }
-.calendar-logo::after { content: ""; position: absolute; top: 7px; left: 13px; width: 5px; height: 10px; border-radius: 3px; background: #34a853; box-shadow: 19px 0 #34a853; }
-.calendar-logo span { position: relative; z-index: 1; }
-.qnap { margin-left: auto; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+.calendar-logo { display: block; width: 56px; height: 56px; flex: 0 0 56px; object-fit: contain; }
+.app-heading { min-width: 0; }
+.app-release { margin-left: auto; align-self: center; display: grid; gap: 2px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.app-release strong { font-size: 14px; font-weight: 700; }
+.app-release span { font-size: 12px; color: var(--muted); }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; box-shadow: 0 5px 20px rgba(20, 34, 48, .05); margin-bottom: 18px; }
 .narrow { max-width: 480px; margin: 60px auto; }
 h2 { margin: 0 0 15px; font-size: 19px; }
@@ -86,7 +86,9 @@ summary { cursor: pointer; font-weight: 700; }
   .remove-calendar { grid-column: 4; grid-row: 3; }
   .status-row button { width: 100%; }
   .section-title { align-items: stretch; flex-direction: column; }
-  .qnap { display: none; }
+  header { flex-wrap: wrap; }
+  .app-heading { flex: 1 1 calc(100% - 70px); }
+  .app-release { flex: 1 0 100%; text-align: right; }
   .folder-input { grid-template-columns: 1fr; }
   .modal { padding: 8px; }
 }

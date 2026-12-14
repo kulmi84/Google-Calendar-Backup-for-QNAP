@@ -24,6 +24,7 @@ cp "$ROOT/qpkg/shared/GoogleCalendarBackup.sh" "$OUT/shared/GoogleCalendarBackup
 cp "$ROOT/src/"*.js "$OUT/shared/app/src/"
 cp "$ROOT/public/"* "$OUT/shared/app/public/"
 base64 -d "$ROOT/qpkg/icons/GoogleCalendarBackup.png.b64" > "$OUT/icons/GoogleCalendarBackup.png"
+cp "$OUT/icons/GoogleCalendarBackup.png" "$OUT/shared/app/public/app-icon.png"
 base64 -d "$ROOT/qpkg/icons/GoogleCalendarBackup.png.b64" > "$OUT/icons/GoogleCalendarBackup_80.png"
 base64 -d "$ROOT/qpkg/icons/GoogleCalendarBackup.png.b64" > "$OUT/icons/GoogleCalendarBackup_gray.png"
 cp "$ROOT/package.json" "$ROOT/LICENSE" "$OUT/shared/app/"

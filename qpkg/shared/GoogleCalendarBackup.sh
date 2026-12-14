@@ -65,7 +65,7 @@ find_runtime()
 
 health_check()
 {
-    "$NODE_BIN" -e "let b='';const e=process.argv[1];const h=require('http').get('http://127.0.0.1:19884/health',r=>{r.on('data',c=>b+=c);r.on('end',()=>{try{const j=JSON.parse(b);process.exit(r.statusCode===200&&j.ok===true&&j.version===e?0:1)}catch{process.exit(1)}})});h.on('error',()=>process.exit(1));h.setTimeout(1000,()=>{h.destroy();process.exit(1)})" "$EXPECTED_VERSION" >/dev/null 2>&1
+    "$NODE_BIN" -e "let b='';const e=process.argv[1];const build=process.argv[2];const h=require('http').get('http://127.0.0.1:19884/health',r=>{r.on('data',c=>b+=c);r.on('end',()=>{try{const j=JSON.parse(b);process.exit(r.statusCode===200&&j.ok===true&&j.version===e&&j.build===build?0:1)}catch{process.exit(1)}})});h.on('error',()=>process.exit(1));h.setTimeout(1000,()=>{h.destroy();process.exit(1)})" "$EXPECTED_VERSION" "$EXPECTED_BUILD" >/dev/null 2>&1
 }
 
 stop_stale_processes()
@@ -121,12 +121,19 @@ start_service()
         exit 1
     fi
 
+    EXPECTED_BUILD="$("$NODE_BIN" -p "require('$APP_ROOT/package.json').build" 2>&1)"
+    BUILD_STATUS=$?
+    if [ "$BUILD_STATUS" -ne 0 ] || [ -z "$EXPECTED_BUILD" ] || [ "$EXPECTED_BUILD" = undefined ]; then
+        echo "$(date '+%Y-%m-%d %H:%M:%S') Paket-Build konnte nicht gelesen werden (Status $BUILD_STATUS): $EXPECTED_BUILD" >> "$SERVICE_LOG"
+        exit 1
+    fi
+
     if [ -f "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
         if health_check; then
             register_desktop_tasks || echo "QTS-Hintergrundaufgaben konnten nicht registriert werden." >> "$SERVICE_LOG"
             exit 0
         fi
-        echo "$(date '+%Y-%m-%d %H:%M:%S') Alter Dienst erkannt; Neustart fuer Version $EXPECTED_VERSION" >> "$SERVICE_LOG"
+        echo "$(date '+%Y-%m-%d %H:%M:%S') Alter Dienst erkannt; Neustart fuer Version $EXPECTED_VERSION Build $EXPECTED_BUILD" >> "$SERVICE_LOG"
         stop_service
     fi
     # Auch einen verwaisten Prozess ohne PID-Datei sicher ersetzen.
@@ -141,7 +148,7 @@ start_service()
     export GCB_PROXY_PATH=/GoogleCalendarBackup
     export PATH="$(dirname "$NODE_BIN"):$PATH"
 
-    echo "$(date '+%Y-%m-%d %H:%M:%S') Starte Google Calendar Backup $EXPECTED_VERSION ($NODE_VERSION, Node=$NODE_BIN, App=$APP_ROOT)" >> "$SERVICE_LOG"
+    echo "$(date '+%Y-%m-%d %H:%M:%S') Starte Google Calendar Backup $EXPECTED_VERSION Build $EXPECTED_BUILD ($NODE_VERSION, Node=$NODE_BIN, App=$APP_ROOT)" >> "$SERVICE_LOG"
     "$NODE_BIN" "$APP_ROOT/src/server.js" >> "$SERVICE_LOG" 2>&1 &
     echo $! > "$PID_FILE"
 

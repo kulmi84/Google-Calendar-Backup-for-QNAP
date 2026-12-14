@@ -36,6 +36,21 @@ test('QTS proxy API paths reach configuration and folder handlers', async () => 
     }
     assert.equal(ready, true, 'backend did not start');
 
+    const metadata = require('../package.json');
+    assert.deepEqual(await (await fetch(base + '/health')).json(), { ok: true, version: metadata.version, build: metadata.build });
+    const icon = fs.readFileSync(path.join(__dirname, '../qpkg/icons/GoogleCalendarBackup.png.b64'), 'utf8').replace(/\s/g, '');
+    const expectedIcon = `data:image/png;base64,${icon}`;
+    for (const route of ['/', '/GoogleCalendarBackup/']) {
+      const page = await fetch(base + route);
+      assert.equal(page.status, 200);
+      const html = await page.text();
+      assert.ok(html.includes(`<strong>Version ${metadata.version}</strong>`));
+      assert.ok(html.includes(`<span>Build ${metadata.build}</span>`));
+      assert.ok(html.includes(`class="calendar-logo" src="${expectedIcon}"`));
+      assert.ok(html.includes(`rel="icon" type="image/png" href="${expectedIcon}"`));
+      assert.doesNotMatch(html, /__GCB_(?:APP_ICON|VERSION|BUILD)__/);
+    }
+
     for (const url of ['/config', '/api/config', '/GoogleCalendarBackup/api/config']) {
       const response = await fetch(base + url);
       assert.equal(response.status, 200, url);

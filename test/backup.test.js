@@ -128,7 +128,8 @@ test('QNAP service locates both merged and architecture-specific Node paths', ()
   assert.match(service, /\$QPKG_ROOT\/bin\/node/);
   assert.match(service, /\$QPKG_ROOT\/x86_64\/bin\/node/);
   assert.match(service, /health_check/);
-  assert.match(service, /j\.version===e/);
+  assert.match(service, /j\.version===e&&j\.build===build/);
+  assert.match(service, /"\$EXPECTED_VERSION" "\$EXPECTED_BUILD"/);
   assert.match(service, /stop_stale_processes/);
 });
 

@@ -4,17 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Google Calendar Backup for QNAP</title>
+  <link rel="icon" type="image/png" href="__GCB_APP_ICON__">
   <link rel="stylesheet" href="/GoogleCalendarBackup/styles.css">
 </head>
 <body>
   <main class="shell">
     <header>
-      <div class="calendar-logo" aria-hidden="true"><span>31</span></div>
-      <div>
+      <img class="calendar-logo" src="__GCB_APP_ICON__" width="56" height="56" alt="" aria-hidden="true">
+      <div class="app-heading">
         <h1>Google Calendar Backup</h1>
         <p>Private Google-Kalender sicher auf dem QNAP archivieren</p>
       </div>
-      <span class="qnap">QNAP</span>
+      <div class="app-release" aria-label="Installierte Version">
+        <strong>Version __GCB_VERSION__</strong>
+        <span>Build __GCB_BUILD__</span>
+      </div>
     </header>
 
     <section id="notice" class="notice hidden"></section>
