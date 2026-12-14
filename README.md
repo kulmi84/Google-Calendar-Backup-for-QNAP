@@ -1,5 +1,9 @@
 # Google Calendar Backup for QNAP
 
+## Neu in 1.0.5 (Build 1412.1): QTS-Hintergrundaufgaben
+
+Laufende manuelle und geplante Sicherungen werden für das native QTS-Menü **Hintergrundaufgaben** bereitgestellt. Der Fortschritt entspricht den bereits abgearbeiteten Kalendern (auch fehlgeschlagene Versuche), nicht der geschätzten Download-Zeit. Nach Abschluss verschwindet der Eintrag beim nächsten Abruf. Die Aufgabenliste enthält keine Kalendernamen, URLs, Dateipfade oder Sicherungsinhalte. Die Integration ist lokal automatisiert getestet; die Bestätigung im nativen QTS-Menü auf NAS04-MD steht noch aus. Details: [Release-Hinweise 1.0.5](docs/releases/1.0.5.md).
+
 ## Neu in 1.0.4: Sicherungsverlauf
 
 Rechts neben den Einstellungen zeigt die Seitenleiste **Sicherungsverlauf** alle Läufe der letzten **14 Tage** in einer eigenen scrollbaren Liste: Zeitpunkt, Auslöser (Zeitplan/Manuell), Dauer und wie viele Kalender erfolgreich gesichert wurden. Ein grüner, gelber oder roter Punkt zeigt vollständige, teilweise oder fehlgeschlagene Läufe. Ein Klick auf einen Lauf zeigt je Kalender den Dateinamen oder die Fehlermeldung. Der Verlauf bleibt nach Neustart und Update erhalten und beginnt mit dem ersten Lauf nach der Installation von 1.0.4. Details: [Release-Hinweise 1.0.4](docs/releases/1.0.4.md).

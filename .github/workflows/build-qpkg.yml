@@ -92,9 +92,10 @@ jobs:
               expected = json.loads(pathlib.Path('package.json').read_text())['version']
               assert metadata['version'] == expected, 'Embedded application version mismatch'
               assert pathlib.Path(sys.argv[1]).name == f'GoogleCalendarBackup_{expected}_x86_64.qpkg'
+              assert metadata.get('build') == json.loads(pathlib.Path('package.json').read_text()).get('build')
           required = ['GoogleCalendarBackup.sh', 'bin/node', 'app/src/folders.js', 'app/src/watchdog.js',
                       'app/src/snapshot.js', 'app/src/monitor.js', 'app/src/history.js',
-                      'app/src/notifications.js', 'app/src/runs.js',
+                      'app/src/notifications.js', 'app/src/runs.js', 'app/src/qts-tasks.js',
                       'app/public/index.html', '.qpkg_icon.gif', 'app/LICENSE',
                       'app/NODEJS-LICENSE', 'app/THIRD_PARTY_NOTICES.md']
           for name in required:
@@ -105,6 +106,15 @@ jobs:
           print('Verified QPKG payload:', ', '.join(required))
           PY
           file "$pkg"
+          build="$(node -p "require('./package.json').build || ''")"
+          if [[ -n "$build" ]]; then
+            [[ "$build" =~ ^[0-9]+\.[0-9]+$ ]]
+            mv "$pkg" "${pkg%.qpkg}_Build_${build}.qpkg"
+            rm -f "$pkg.md5"
+            pkg="${pkg%.qpkg}_Build_${build}.qpkg"
+          else
+            rm -f "$pkg.md5"
+          fi
           (cd dist && sha256sum "$(basename "$pkg")" > "$(basename "$pkg").sha256")
 
       - uses: actions/upload-artifact@v4

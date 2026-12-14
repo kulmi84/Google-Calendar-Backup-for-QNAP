@@ -138,7 +138,13 @@ async function runBackup(config, options = {}) {
   const startedAt = new Date().toISOString();
   const runStamp = timestamp();
   const results = [];
-  for (const calendar of config.calendars) results.push(await backupCalendar(calendar, config, runStamp, options));
+  const calendars = config.calendars;
+  options.onProgress?.(0, calendars.length);
+  for (const calendar of calendars) {
+    results.push(await backupCalendar(calendar, config, runStamp, options));
+    // Count finished attempts (including failures), not bytes or guessed durations.
+    options.onProgress?.(results.length, calendars.length);
+  }
   return { startedAt, results, complete: results.every(result => result.ok) };
 }
 

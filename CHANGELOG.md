@@ -6,6 +6,13 @@ Changes are listed by application version. GitHub releases through 0.1.15 are ma
 
 No additional changes.
 
+## 1.0.5 — Build 1412.1 — 2026-12-14
+
+- Laufende Sicherungen werden über den lesenden QTS-Hintergrundaufgaben-Endpunkt gemeldet; nach Abschluss wird eine leere Aufgabenliste zurückgegeben.
+- Fortschritt anhand tatsächlich abgearbeiteter Kalender; keine Kontonamen, Zugangsdaten, Pfade oder Inhalte im Aufgaben-Endpunkt.
+- Native Registrierung in `qpkg.conf` beim Start über `Task_Info` und `Task_Method`; lokaler API-Lebenszyklustest. Native Abnahme auf NAS04-MD noch offen.
+- QPKG-Dateiname mit Buildnummer und SHA-256-Prüfsumme.
+
 ## 1.0.4 — 2026-11-22
 
 - Sicherungsverlauf als Seitenleiste in der Oberfläche: Zeitpunkt, Auslöser, Dauer und Ergebnis je Kalender für die letzten 14 Tage in einer scrollbaren Liste; Details aufklappbar.

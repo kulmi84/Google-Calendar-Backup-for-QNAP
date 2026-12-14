@@ -83,6 +83,12 @@ stop_stale_processes()
     sleep 1
 }
 
+register_desktop_tasks()
+{
+    /sbin/setcfg "$QPKG_NAME" Task_Info '/GoogleCalendarBackup/api/qts-tasks?view=qts' -f "$CONF" &&
+        /sbin/setcfg "$QPKG_NAME" Task_Method GET -f "$CONF"
+}
+
 start_service()
 {
     ENABLED="$(/sbin/getcfg "$QPKG_NAME" Enable -u -d FALSE -f "$CONF")"
@@ -117,6 +123,7 @@ start_service()
 
     if [ -f "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
         if health_check; then
+            register_desktop_tasks || echo "QTS-Hintergrundaufgaben konnten nicht registriert werden." >> "$SERVICE_LOG"
             exit 0
         fi
         echo "$(date '+%Y-%m-%d %H:%M:%S') Alter Dienst erkannt; Neustart fuer Version $EXPECTED_VERSION" >> "$SERVICE_LOG"
@@ -146,6 +153,7 @@ start_service()
             exit 1
         fi
         if health_check; then
+            register_desktop_tasks || echo "QTS-Hintergrundaufgaben konnten nicht registriert werden." >> "$SERVICE_LOG"
             echo "$(date '+%Y-%m-%d %H:%M:%S') Dienst läuft mit PID $(cat "$PID_FILE") auf 127.0.0.1:19884" >> "$SERVICE_LOG"
             return 0
         fi

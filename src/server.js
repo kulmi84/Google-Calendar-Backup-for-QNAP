@@ -5,6 +5,7 @@ const http = require('node:http');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { runBackup, validateCalendarUrl, safeName } = require('./backup');
+const { desktopTasks } = require('./qts-tasks');
 const { monitor } = require('./monitor');
 const { loadHistory } = require('./history');
 const { loadRuns, recordRun, recentRuns } = require('./runs');
@@ -26,6 +27,7 @@ let runs = [];
 try { runs = loadRuns(DATA_DIR); } catch (error) { console.error(`Sicherungsverlauf kann nicht gelesen werden: ${error.message}`); }
 // Die letzte Sicherung bleibt so auch nach einem Neustart oder Update sichtbar.
 let status = { running: false, lastRun: runs.length ? runs[runs.length - 1] : null };
+let activeProgress = null;
 let lastScheduledDate = '';
 let healthCache = null;
 
@@ -93,8 +95,13 @@ function validateSettings(input) {
 async function executeBackup(trigger = 'manual') {
   if (status.running) throw new Error('Eine Sicherung läuft bereits');
   status.running = true;
+  activeProgress = null;
   try {
-    status.lastRun = await runBackup(config, { dataDir: DATA_DIR, qnapMode: QNAP_MODE });
+    status.lastRun = await runBackup(config, {
+      dataDir: DATA_DIR,
+      qnapMode: QNAP_MODE,
+      onProgress(completed, total) { activeProgress = { completed, total }; }
+    });
     status.lastRun.finishedAt = new Date().toISOString();
     status.lastRun.trigger = trigger;
     try {
@@ -106,6 +113,7 @@ async function executeBackup(trigger = 'manual') {
     return status.lastRun;
   } finally {
     status.running = false;
+    activeProgress = null;
     healthCache = null;
   }
 }
@@ -139,6 +147,11 @@ async function api(req, res, pathname, searchParams) {
   try {
     if (pathname === '/api/config' && req.method === 'GET') return json(res, 200, publicConfig());
     if (pathname === '/api/status' && req.method === 'GET') return json(res, 200, publicStatus());
+    if (pathname === '/api/qts-tasks') {
+      if (req.method !== 'GET') return json(res, 405, { error: 'Method not allowed' }, { Allow: 'GET' });
+      if (req.headers['sec-fetch-site'] === 'cross-site') return json(res, 403, { error: 'reload' });
+      return json(res, 200, desktopTasks(status.running, activeProgress?.completed, activeProgress?.total));
+    }
     if (pathname === '/api/folders' && req.method === 'GET') {
       return json(res, 200, listFolders(searchParams.get('path')));
     }
@@ -206,7 +219,7 @@ const server = http.createServer((req, res) => {
   // Einige QTS-Proxy-Versionen haengen bei API-Aufrufen einen Slash an.
   if (pathname.length > 1) pathname = pathname.replace(/\/+$/, '');
   // Der QTS-Proxy auf dem TS-673A entfernt auch das Segment /api.
-  if (['/config', '/status', '/folders', '/calendar', '/run', '/test-warning'].includes(pathname)) {
+  if (['/config', '/status', '/folders', '/calendar', '/run', '/test-warning', '/qts-tasks'].includes(pathname)) {
     pathname = `/api${pathname}`;
   }
   if (pathname === '/health' && req.method === 'GET') return json(res, 200, { ok: true, version: APP_VERSION });
