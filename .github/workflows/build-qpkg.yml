@@ -109,7 +109,7 @@ jobs:
           file "$pkg"
           build="$(node -p "require('./package.json').build || ''")"
           if [[ -n "$build" ]]; then
-            [[ "$build" =~ ^[0-9]+\.[0-9]+$ ]]
+            [[ "$build" =~ ^[0-9]+(\.[0-9]+)?$ ]]
             mv "$pkg" "${pkg%.qpkg}_Build_${build}.qpkg"
             rm -f "$pkg.md5"
             pkg="${pkg%.qpkg}_Build_${build}.qpkg"
@@ -143,9 +143,8 @@ jobs:
           notes="docs/releases/${version}.md"
           test -s "$notes"
           release_flags=(--draft)
-          # The user requested implementation and release of 1.0.1, 1.0.2, 1.0.3 and 1.0.4.
           # Publish only these approved versions after all build/payload checks pass.
-          if [[ "$version" == 1.0.1 || "$version" == 1.0.2 || "$version" == 1.0.3 || "$version" == 1.0.4 ]]; then
+          if [[ "$version" == 1.0.1 || "$version" == 1.0.2 || "$version" == 1.0.3 || "$version" == 1.0.4 || "$version" == 1.0.6 ]]; then
             release_flags=()
           fi
           if [[ "$version" == 0.* || "$version" == *-* ]]; then

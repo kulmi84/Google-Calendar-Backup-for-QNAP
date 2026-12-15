@@ -1,7 +1,7 @@
 {
   "name": "google-calendar-backup-for-qnap",
-  "version": "1.0.5",
-  "build": "1412.2",
+  "version": "1.0.6",
+  "build": "1512",
   "private": true,
   "description": "Back up private Google Calendars to a QNAP NAS.",
   "license": "MIT",

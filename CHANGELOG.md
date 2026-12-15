@@ -2,9 +2,21 @@
 
 Changes are listed by application version. GitHub releases through 0.1.15 are marked as prereleases.
 
+## 1.0.6 — Build 1512 — 2026-12-15
+
+Unter **Sicherung** zeigt die Übersicht Zielordner, Uhrzeit und Aufbewahrung an. **Bearbeiten** öffnet die Einstellungen. Der freie Speicher erscheint je nach Größe in MB, GB oder TB.
+
 ## Unreleased
 
 No additional changes.
+
+## 1.0.5 — Build 1512.1 — 2026-12-15
+
+- Kalender als schreibgeschützte Zeilen mit Bearbeitungsdialog und Pluszeile.
+
+## 1.0.5 — Build 1412.3 — 2026-12-14
+
+- QTS kann Aufgaben per GET und POST lesen. Nach manuellem Start aktualisiert die App die Aufgabenliste im QTS-Desktop.
 
 ## 1.0.5 — Build 1412.2 — 2026-12-14
 

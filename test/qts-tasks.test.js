@@ -91,8 +91,8 @@ https.get = (_url, _opts, callback) => {
   child.on('message', message => { if (message === 'pending') pending++; });
   const base = `http://127.0.0.1:${port}`;
   const route = '/GoogleCalendarBackup/api/qts-tasks?view=qts';
-  const read = async (url = route) => {
-    const res = await fetch(base + url);
+  const read = async (url = route, method = "GET") => {
+    const res = await fetch(base + url, { method });
     assert.equal(res.status, 200);
     assert.match(res.headers.get('content-type'), /application\/json/);
     assert.equal(res.headers.get('cache-control'), 'no-store');
@@ -102,7 +102,8 @@ https.get = (_url, _opts, callback) => {
   };
   await eventually(async () => (await fetch(base + '/health')).ok);
   assert.deepEqual(await read(), empty);
-  assert.equal((await fetch(base + route, { method: 'POST' })).status, 405);
+  assert.deepEqual(await read(route, 'POST'), empty);
+  assert.equal((await fetch(base + route, { method: 'PUT' })).status, 405);
   assert.equal((await fetch(base + route, { headers: { 'sec-fetch-site': 'cross-site' } })).status, 403);
   assert.deepEqual(await read(), empty);
   assert.equal((await fetch(base + '/GoogleCalendarBackup/api/run', { method: 'POST' })).status, 202);
@@ -110,6 +111,7 @@ https.get = (_url, _opts, callback) => {
   const expected = desktopTasks(true, 0, 2);
   for (const url of [route, '/api/qts-tasks?view=qts', '/qts-tasks?view=qts', '/GoogleCalendarBackup/GoogleCalendarBackup/api/qts-tasks/?view=qts']) {
     assert.deepEqual(await read(url), expected);
+    assert.deepEqual(await read(url, 'POST'), expected);
   }
   child.send('fail');
   await eventually(() => pending === 2);

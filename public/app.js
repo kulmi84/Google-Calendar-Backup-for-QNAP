@@ -39,30 +39,19 @@ function formatDateTime(value) {
 function renderCalendars() {
   const root = $('#calendars');
   root.innerHTML = '';
-  if (!state.calendars.length) {
-    root.innerHTML = '<div class="empty">Noch kein Kalender angelegt. Klicke oben auf „Kalender hinzufügen“.</div>';
-    return;
-  }
-
   state.calendars.forEach((calendar, index) => {
     const row = document.createElement('div');
     row.className = 'calendar';
     row.dataset.id = calendar.id;
     row.innerHTML = `
       <span class="calendar-number">${String(index + 1).padStart(2, '0')}</span>
-      <label class="calendar-name-field">Name <input class="calendar-name" maxlength="80" placeholder="z. B. Familie"></label>
-      <label class="calendar-url-field">Private iCal-Adresse <input class="calendar-url" type="password" placeholder="${calendar.hasUrl ? 'Gespeichert – leer lassen zum Beibehalten' : 'https://calendar.google.com/calendar/ical/…'}"></label>
-      <button class="secondary save-calendar" type="button" title="Diesen Kalender speichern">Speichern</button>
-      <button class="danger remove-calendar" type="button" title="Kalender entfernen" aria-label="Kalender entfernen">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v5m4-5v5"/></svg>
-      </button><p class="calendar-health health-detail">Noch nicht gespeichert</p>`;
-    row.querySelector('.calendar-name').value = calendar.name;
-    row.querySelector('.calendar-url').value = calendar.url || '';
-    row.querySelector('.save-calendar').addEventListener('click', () => saveCalendar(row));
-    row.querySelector('.remove-calendar').addEventListener('click', () => {
-      state.calendars = readCalendarDrafts().filter(item => item.id !== calendar.id);
-      renderCalendars();
-    });
+      <strong class="calendar-name"></strong>
+      <span class="calendar-health health-detail"></span>
+      <button class="secondary" type="button">Bearbeiten</button>`;
+    row.querySelector('.calendar-name').textContent = calendar.name;
+    const edit = row.querySelector('button');
+    edit.setAttribute('aria-label', 'Bearbeiten – ' + calendar.name);
+    edit.addEventListener('click', () => openCalendar(calendar));
     root.appendChild(row);
   });
   renderHealth();
@@ -74,7 +63,7 @@ function renderHealth() {
     const item = byId.get(row.dataset.id);
     const label = row.querySelector('.calendar-health');
     label.classList.toggle('warning', Boolean(item && item.state !== 'fresh'));
-    if (!item) { label.textContent = 'Noch nicht gespeichert'; continue; }
+    if (!item) { label.textContent = 'Noch keine Sicherung'; continue; }
     if (!item.lastBackupAt) {
       label.textContent = item.error || 'Noch keine gültige Sicherung gefunden';
     } else {
@@ -165,48 +154,67 @@ function renderRuns(current) {
   }
 }
 
-function collectCalendars() {
-  return [...document.querySelectorAll('.calendar')].map(row => ({
-    id: row.dataset.id,
-    name: row.querySelector('.calendar-name').value.trim(),
-    url: row.querySelector('.calendar-url').value.trim()
-  }));
+const editor = $('#calendarEditor');
+const calendarForm = $('#calendarForm');
+
+function openCalendar(calendar) {
+  calendarForm.reset();
+  editor.dataset.id = calendar?.id || makeId();
+  $('#editorTitle').textContent = calendar ? 'Kalender bearbeiten' : 'Kalender hinzufügen';
+  $('#calendarName').value = calendar?.name || '';
+  $('#calendarUrl').required = !calendar?.hasUrl;
+  $('#calendarUrl').placeholder = calendar?.hasUrl ? 'Leer lassen, um die gespeicherte Adresse zu behalten' : 'https://calendar.google.com/calendar/ical/…';
+  $('#calendarError').textContent = '';
+  $('#removeCalendar').hidden = !calendar;
+  editor.showModal();
 }
 
-function readCalendarDrafts() {
-  const existing = new Map(state.calendars.map(item => [item.id, item]));
-  return collectCalendars().map(item => ({ ...existing.get(item.id), ...item }));
-}
+$('#cancelCalendar').addEventListener('click', () => editor.close());
+editor.addEventListener('close', () => calendarForm.reset());
+editor.addEventListener('cancel', event => {
+  if (editor.hasAttribute('aria-busy')) event.preventDefault();
+});
+$('#removeCalendar').addEventListener('click', () => {
+  if (!window.confirm('Kalender aus der Liste entfernen?')) return;
+  state.calendars = state.calendars.filter(item => item.id !== editor.dataset.id);
+  editor.close();
+  renderCalendars();
+  showNotice('Entfernung unter „Sicherung“ → „Bearbeiten“ → „Einstellungen speichern“ bestätigen.');
+});
 
-async function saveCalendar(row) {
-  const button = row.querySelector('.save-calendar');
-  const nameInput = row.querySelector('.calendar-name');
-  const urlInput = row.querySelector('.calendar-url');
-  button.disabled = nameInput.disabled = urlInput.disabled = true;
+calendarForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const id = editor.dataset.id;
+  const name = $('#calendarName').value.trim();
+  const url = $('#calendarUrl').value.trim();
+  editor.setAttribute('aria-busy', 'true');
+  for (const field of calendarForm.elements) field.disabled = true;
   try {
-    const id = row.dataset.id;
     const cfg = await request('/api/calendar', {
-      method: 'POST',
-      body: JSON.stringify({ id, name: nameInput.value.trim(), url: urlInput.value.trim() })
+      method: 'POST', body: JSON.stringify({ id, name, url })
     });
     const saved = cfg.calendars.find(item => item.id === id);
-    state.calendars = readCalendarDrafts().map(item => item.id === id ? { ...saved, url: '' } : item);
-    nameInput.value = saved.name;
-    urlInput.value = '';
-    urlInput.placeholder = 'Gespeichert – leer lassen zum Beibehalten';
+    const index = state.calendars.findIndex(item => item.id === id);
+    if (index < 0) state.calendars.push(saved);
+    else state.calendars[index] = saved;
+    editor.close();
+    renderCalendars();
     showNotice(`Kalender „${saved.name}“ gespeichert.`);
+    await updateStatus();
   } catch (error) {
-    showNotice(error.message, true);
+    $('#calendarError').textContent = error.message;
   } finally {
-    button.disabled = nameInput.disabled = urlInput.disabled = false;
+    editor.removeAttribute('aria-busy');
+    for (const field of calendarForm.elements) field.disabled = false;
   }
-}
+});
 
 function folderIcon() {
   return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h7l2 2h9v10H3V6Z"/></svg>';
 }
 
 async function loadFolders(folder = '/share') {
+  $('#chooseFolder').disabled = true;
   const root = $('#folderList');
   root.innerHTML = '<div class="folder-empty">Ordner werden geladen …</div>';
   try {
@@ -246,6 +254,19 @@ async function loadFolders(folder = '/share') {
   }
 }
 
+function formatStorage(bytes) {
+  const [scale, unit] = bytes >= 1e12 ? [1e12, 'TB'] : bytes >= 1e9 ? [1e9, 'GB'] : [1e6, 'MB'];
+  return (bytes / scale).toLocaleString('de-DE', { maximumFractionDigits: 2 }) + ' ' + unit;
+}
+
+function renderSettings(cfg) {
+  state.settings = cfg;
+  $('#targetValue').textContent = cfg.targetDir;
+  $('#scheduleValue').textContent = cfg.schedule + ' Uhr';
+  $('#retentionValue').textContent = cfg.retentionDays + (cfg.retentionDays === 1 ? ' Tag' : ' Tage');
+  $('#editSettings').disabled = false;
+}
+
 async function updateStatus() {
   try {
     const current = await request('/api/status');
@@ -254,7 +275,7 @@ async function updateStatus() {
     const total = current.health?.calendars.length || 0;
     $('#runState').textContent = current.running ? 'Sicherung läuft …' : total && !current.health.complete ? `Prüfen · ${good}/${total} aktuell` : 'Bereit';
     const storage = current.health?.storage;
-    $('#storageStatus').textContent = storage?.ok ? `Zielordner verfügbar · ${(storage.freeBytes / 1024 ** 3).toLocaleString('de-DE', { maximumFractionDigits: 1 })} GiB frei` : storage?.error || 'Zielordner wird geprüft …';
+    $('#storageStatus').textContent = storage?.ok ? `Zielordner verfügbar · ${formatStorage(storage.freeBytes)} frei` : storage?.error || 'Zielordner wird geprüft …';
     $('#storageStatus').classList.toggle('warning', storage?.ok === false);
     renderHealth();
     renderHistory(current);
@@ -274,9 +295,7 @@ async function loadApp() {
   try {
     const cfg = await request('/api/config');
     state.calendars = cfg.calendars;
-    $('#targetDir').value = cfg.targetDir;
-    $('#schedule').value = cfg.schedule;
-    $('#retentionDays').value = cfg.retentionDays;
+    renderSettings(cfg);
     renderCalendars();
     await updateStatus();
     clearInterval(state.timer);
@@ -286,16 +305,25 @@ async function loadApp() {
   }
 }
 
-$('#addCalendar').addEventListener('click', () => {
-  state.calendars = readCalendarDrafts();
-  state.calendars.push({ id: makeId(), name: '', hasUrl: false });
-  renderCalendars();
-  document.querySelector('.calendar:last-child .calendar-name')?.focus();
-});
+$('#addCalendar').addEventListener('click', () => openCalendar());
 
-$('#save').addEventListener('click', async () => {
-  const button = $('#save');
-  button.disabled = true;
+const settingsEditor = $('#settingsEditor');
+const settingsForm = $('#settingsForm');
+$('#editSettings').addEventListener('click', () => {
+  const cfg = state.settings;
+  $('#targetDir').value = cfg.targetDir;
+  $('#schedule').value = cfg.schedule;
+  $('#retentionDays').value = cfg.retentionDays;
+  $('#settingsError').textContent = '';
+  settingsEditor.showModal();
+});
+$('#cancelSettings').addEventListener('click', () => settingsEditor.close());
+settingsEditor.addEventListener('cancel', event => {
+  if ($('#save').disabled) event.preventDefault();
+});
+settingsForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  for (const field of settingsForm.elements) field.disabled = true;
   try {
     const cfg = await request('/api/config', {
       method: 'PUT',
@@ -303,26 +331,35 @@ $('#save').addEventListener('click', async () => {
         targetDir: $('#targetDir').value,
         schedule: $('#schedule').value,
         retentionDays: Number($('#retentionDays').value),
-        calendars: collectCalendars()
+        calendars: state.calendars.map(({ id, name }) => ({ id, name, url: '' }))
       })
     });
     state.calendars = cfg.calendars;
+    renderSettings(cfg);
     renderCalendars();
+    settingsEditor.close();
+    await updateStatus();
     showNotice('Einstellungen gespeichert.');
   } catch (error) {
-    showNotice(error.message, true);
+    $('#settingsError').textContent = error.message;
   } finally {
-    button.disabled = false;
+    for (const field of settingsForm.elements) field.disabled = false;
   }
 });
 
 $('#runNow').addEventListener('click', async () => {
   try {
     await request('/api/run', { method: 'POST', body: '{}' });
+    // QTS may stop polling after an empty task list.
+    try {
+      if (window.parent !== window) window.parent.os?.getExtraTaskStore?.('GoogleCalendarBackup')?.load();
+    } catch {
+      // The desktop API may be unavailable across origins.
+    }
     showNotice('Sicherung wurde gestartet.');
     await updateStatus();
   } catch (error) {
-    showNotice(error.message, true);
+    $('#settingsError').textContent = error.message;
   }
 });
 
@@ -342,7 +379,7 @@ $('#testWarning').addEventListener('click', async () => {
 
 $('#browseTarget').addEventListener('click', () => {
   const current = $('#targetDir').value.trim();
-  $('#folderDialog').classList.remove('hidden');
+  $('#folderDialog').showModal();
   loadFolders(current === '/share' || current.startsWith('/share/') ? current : '/share');
 });
 
@@ -352,19 +389,15 @@ $('#folderUp').addEventListener('click', () => {
 
 $('#chooseFolder').addEventListener('click', () => {
   $('#targetDir').value = folderState.path;
-  $('#folderDialog').classList.add('hidden');
+  $('#folderDialog').close();
 });
 
 for (const selector of ['#closeFolders', '#cancelFolder']) {
-  $(selector).addEventListener('click', () => $('#folderDialog').classList.add('hidden'));
+  $(selector).addEventListener('click', () => $('#folderDialog').close());
 }
 
 $('#folderDialog').addEventListener('click', event => {
-  if (event.target === $('#folderDialog')) $('#folderDialog').classList.add('hidden');
-});
-
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape') $('#folderDialog').classList.add('hidden');
+  if (event.target === $('#folderDialog')) $('#folderDialog').close();
 });
 
 loadApp();

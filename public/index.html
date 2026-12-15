@@ -52,29 +52,57 @@
       <section class="card">
         <div class="section-title">
           <div><h2>Kalender</h2><p>Die private iCal-Adresse wird geschützt auf dem NAS gespeichert.</p></div>
-          <button id="addCalendar" class="secondary" type="button">+ Kalender</button>
         </div>
         <div id="calendars"></div>
+        <button id="addCalendar" type="button"><span aria-hidden="true">＋</span> Kalender hinzufügen</button>
+        <dialog id="calendarEditor" aria-labelledby="editorTitle">
+          <form id="calendarForm">
+            <h2 id="editorTitle"></h2>
+            <label>Name<input id="calendarName" required maxlength="80" autofocus></label>
+            <label>Private iCal-Adresse<input id="calendarUrl" type="password" autocomplete="new-password"></label>
+            <div id="calendarError" role="alert"></div>
+            <div class="editor-actions">
+              <button type="button" class="danger" id="removeCalendar">Entfernen</button>
+              <button type="button" class="secondary" id="cancelCalendar">Abbrechen</button>
+              <button class="primary" type="submit">Speichern</button>
+            </div>
+          </form>
+        </dialog>
       </section>
 
       <section class="card">
         <h2>Sicherung</h2>
-        <div class="grid">
+        <div class="settings-values">
+          <div><span>Zielordner</span><strong id="targetValue"></strong></div>
+          <div><span>Täglich um</span><strong id="scheduleValue"></strong></div>
+          <div><span>Aufbewahrung</span><strong id="retentionValue"></strong></div>
+          <button id="editSettings" class="secondary" type="button" disabled>Bearbeiten</button>
+        </div>
+        <p id="storageStatus" class="health-detail">Zielordner wird geprüft …</p>
+        <div class="warning-row">
+          <button id="testWarning" class="secondary" type="button">Testwarnung senden</button>
+          <p class="health-detail">Sendet eine Testwarnung an QuLog. Prüfe je nach QNAP-Benachrichtigungsregel, ob die E-Mail oder Push-Nachricht ankommt.</p>
+        </div>
+        <dialog id="settingsEditor" aria-labelledby="settingsTitle">
+          <form id="settingsForm">
+            <h2 id="settingsTitle">Sicherung bearbeiten</h2>
+        <div class="settings-fields">
           <label>Zielordner
             <div class="folder-input">
-              <input id="targetDir" type="text" placeholder="/share/Sicherung/Google_Kalender">
+              <input required id="targetDir" type="text" placeholder="/share/Sicherung/Google_Kalender">
               <button id="browseTarget" class="secondary browse" type="button">Durchsuchen…</button>
             </div>
           </label>
-          <label>Täglich um <input id="schedule" type="time"></label>
-          <label>Aufbewahrung in Tagen <input id="retentionDays" type="number" min="1" max="3650"></label>
+          <label>Täglich um <input required id="schedule" type="time"></label>
+          <label>Aufbewahrung in Tagen <input required id="retentionDays" type="number" min="1" max="3650"></label>
         </div>
-        <p id="storageStatus" class="health-detail">Zielordner wird geprüft …</p>
-        <div class="actions">
-          <button id="save" class="primary" type="button">Einstellungen speichern</button>
-          <button id="testWarning" class="secondary" type="button">Testwarnung senden</button>
-        </div>
-        <p class="health-detail">Sendet eine gekennzeichnete Testwarnung an QuLog. E-Mail oder Push erfolgen über deine QNAP-Benachrichtigungsregel; bitte die Zustellung dort prüfen.</p>
+            <div id="settingsError" role="alert"></div>
+            <div class="editor-actions">
+              <button id="cancelSettings" class="secondary" type="button">Abbrechen</button>
+              <button id="save" class="primary" type="submit">Einstellungen speichern</button>
+            </div>
+          </form>
+        </dialog>
       </section>
       <details class="card">
         <summary>Fehlerhistorie <span id="errorCount"></span></summary>
@@ -90,7 +118,7 @@
     </div>
   </main>
 
-  <div id="folderDialog" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="folderTitle">
+  <dialog id="folderDialog" class="modal" aria-labelledby="folderTitle">
     <div class="modal-card">
       <div class="modal-head">
         <div><h2 id="folderTitle">Zielordner auswählen</h2><p>Freigaben und Ordner auf diesem QNAP</p></div>
@@ -103,7 +131,7 @@
         <button id="chooseFolder" class="primary" type="button" disabled>Diesen Ordner verwenden</button>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <script src="/GoogleCalendarBackup/app.js"></script>
 </body>

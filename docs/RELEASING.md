@@ -46,6 +46,10 @@ The current screenshot dates from 2026-09-27 and predates the date-formatting up
 
 The user explicitly approved public publication of the reviewed 1.0.0 draft. Test run 37145583618 and Build QPKG run 37145583617 succeeded for commit `30af54afaa0f93bf2411b11c5b4aa0367735307f`. Publish release ID 402645573 with its original assets. Installer SHA-256: `3ba77c2e9003d933f411e0a61327395bb76a37b82524d1bb6f4411d3008c08cf`. The dedicated publication workflow checks this identity before setting draft=false and prerelease=false. No installer replacement is authorized by this publication step.
 
-## 1.0.5 – Build 1412.2
+## 1.0.5 – Build 1512.1
 
-The package is a candidate for native background-task verification on NAS04-MD. Keep the existing public release unchanged until the native QTS menu test is confirmed. See the [verification procedure](releases/1.0.5.md). The deliverables are the version-and-build-named QPKG and its SHA-256 file; no MD5 or staging files in the final build directory.
+The package is a candidate for native background-task verification on NAS04-MD. The 1.0.5 candidate was superseded by 1.0.6. See the [verification procedure](releases/1.0.5.md). The deliverables are the version-and-build-named QPKG and its SHA-256 file; no MD5 or staging files in the final build directory.
+
+## 1.0.6 – Build 1512
+
+Publish the x86_64 QPKG and SHA-256 file from the main branch after Linux tests and package checks pass. The native QTS menu still requires verification on the NAS.

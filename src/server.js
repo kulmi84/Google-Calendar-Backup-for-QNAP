@@ -158,7 +158,7 @@ async function api(req, res, pathname, searchParams) {
     if (pathname === '/api/config' && req.method === 'GET') return json(res, 200, publicConfig());
     if (pathname === '/api/status' && req.method === 'GET') return json(res, 200, publicStatus());
     if (pathname === '/api/qts-tasks') {
-      if (req.method !== 'GET') return json(res, 405, { error: 'Method not allowed' }, { Allow: 'GET' });
+      if (!['GET', 'POST'].includes(req.method)) return json(res, 405, { error: 'Method not allowed' }, { Allow: 'GET, POST' });
       if (req.headers['sec-fetch-site'] === 'cross-site') return json(res, 403, { error: 'reload' });
       return json(res, 200, desktopTasks(status.running, activeProgress?.completed, activeProgress?.total));
     }

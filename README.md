@@ -1,6 +1,14 @@
 # Google Calendar Backup for QNAP
 
-## Neu in 1.0.5 (Build 1412.2): QTS-Hintergrundaufgaben
+## 1.0.6 — Build 1512 — 2026-12-15
+
+Unter **Sicherung** zeigt die Übersicht Zielordner, Uhrzeit und Aufbewahrung an. **Bearbeiten** öffnet die Einstellungen. Der freie Speicher erscheint je nach Größe in MB, GB oder TB.
+
+[QPKG herunterladen](https://github.com/kulmi84/Google-Calendar-Backup-for-QNAP/releases/download/v1.0.6/GoogleCalendarBackup_1.0.6_x86_64_Build_1512.qpkg) · [SHA-256](https://github.com/kulmi84/Google-Calendar-Backup-for-QNAP/releases/download/v1.0.6/GoogleCalendarBackup_1.0.6_x86_64_Build_1512.qpkg.sha256) · [Release-Hinweise](docs/releases/1.0.6.md)
+
+![Google Calendar Backup 1.0.6 mit drei Beispielkalendern und Sicherungsverlauf](docs/oberflaeche.png)
+
+## Neu in 1.0.5 (Build 1512.1): QTS-Hintergrundaufgaben
 
 Die Kopfzeile zeigt die tatsächlich installierte Versions- und Buildnummer sowie das originale QPKG-App-Icon.
 
@@ -12,7 +20,7 @@ Rechts neben den Einstellungen zeigt die Seitenleiste **Sicherungsverlauf** alle
 
 ## Neu in 1.0.3: Testwarnung/Testbenachrichtigung
 
-Unter **Sicherung** gibt es neben **Einstellungen speichern** den Button **Testwarnung senden**. Er übergibt eine eindeutig gekennzeichnete `Watchdog: TESTWARNUNG` mit Schweregrad **Warnung** an QuLog und hält sie als **Testwarnung** in der Fehlerhistorie fest. Kalender, Sicherungen, Einstellungen und Watchdog-Zustand bleiben unverändert.
+Unter **Sicherung** gibt es den Button **Testwarnung senden**. Er übergibt eine eindeutig gekennzeichnete `Watchdog: TESTWARNUNG` mit Schweregrad **Warnung** an QuLog und hält sie als **Testwarnung** in der Fehlerhistorie fest. Kalender, Sicherungen, Einstellungen und Watchdog-Zustand bleiben unverändert.
 
 So prüfst du deine Benachrichtigungsregel ohne einen echten Sicherungsfehler: Button anklicken, in QuLog nach `TESTWARNUNG` suchen und anschließend prüfen, ob E-Mail/Push über deine vorhandene QNAP-Regel angekommen sind. Die Regel muss die Warnungen von Google Calendar Backup berücksichtigen. Die App bestätigt nur die erfolgreiche Übergabe an das QNAP-Protokollwerkzeug, **keine garantierte Zustellung**. Fehlt QuLog oder schlägt die Übergabe fehl, erscheint eine Fehlermeldung. Eine fehlgeschlagene Speicherung der lokalen Historie wird separat angezeigt. Details: [Release-Hinweise 1.0.3](docs/releases/1.0.3.md).
 
@@ -42,9 +50,8 @@ Die App läuft als QPKG auf **QTS / x86_64**, insbesondere auf dem **TS-673A**. 
 
 **Suchbegriffe / Keywords:** Google Kalender Backup, Google Kalender sichern, Google Calendar Backup, Google Calendar sichern, Kalender Backup QNAP, Calendar Backup QNAP, QNAP Google Kalender, QNAP Google Calendar, ICS Backup, QTS Backup.
 
-> **Aktuelle Version: 1.0.4**, mit Sicherungsverlauf, Testwarnung sowie Inhaltsprüfung, Fehlerhistorie und Backup-Alter. Installation und Bedienung erfolgen über QTS. Die Weboberfläche wird ausschließlich über den angemeldeten QTS-Zugang und dessen internen Proxy bereitgestellt; der Node-Dienst lauscht nur auf `127.0.0.1:19884`.
+> **Aktuelle Version: 1.0.6 · Build 1512**, mit Sicherungsverlauf, Testwarnung sowie Inhaltsprüfung, Fehlerhistorie und Backup-Alter. Installation und Bedienung erfolgen über QTS. Die Weboberfläche wird ausschließlich über den angemeldeten QTS-Zugang und dessen internen Proxy bereitgestellt; der Node-Dienst lauscht nur auf `127.0.0.1:19884`.
 
-![Oberfläche von Google Calendar Backup in QTS](docs/oberflaeche.png)
 
 Der Screenshot zeigt die Oberfläche vom 27. September 2026 vor der Datumsformatierung aus 0.1.15; gespeicherte Kalenderadressen sind ausgeblendet.
 
@@ -68,7 +75,7 @@ Der Screenshot zeigt die Oberfläche vom 27. September 2026 vor der Datumsformat
 
 ## Installation
 
-1. Das aktuelle [x86_64-QPKG aus den GitHub Releases](https://github.com/kulmi84/Google-Calendar-Backup-for-QNAP/releases) herunterladen. Für Version 1.0.4: [GoogleCalendarBackup_1.0.4_x86_64.qpkg](https://github.com/kulmi84/Google-Calendar-Backup-for-QNAP/releases/download/v1.0.4/GoogleCalendarBackup_1.0.4_x86_64.qpkg). Die zugehörige `.qpkg.sha256`-Datei enthält die Prüfsumme.
+1. [QPKG 1.0.6 · Build 1512 für x86_64](https://github.com/kulmi84/Google-Calendar-Backup-for-QNAP/releases/download/v1.0.6/GoogleCalendarBackup_1.0.6_x86_64_Build_1512.qpkg) und [SHA-256-Prüfsumme](https://github.com/kulmi84/Google-Calendar-Backup-for-QNAP/releases/download/v1.0.6/GoogleCalendarBackup_1.0.6_x86_64_Build_1512.qpkg.sha256) herunterladen.
 2. In QTS mit einem Konto mit Berechtigung zur App-Installation anmelden.
 3. **App Center → Manuell installieren** öffnen, die heruntergeladene `.qpkg`-Datei auswählen und die Installation bestätigen. Die automatisch von GitHub angebotenen Quellcode-ZIP-/TAR-Dateien sind keine QNAP-Installer.
 4. Falls QTS die Installation wegen einer fehlenden digitalen Signatur blockiert: die App-Center-Einstellung zur Installation von Anwendungen ohne gültige digitale Signatur prüfen und nur für das bewusst heruntergeladene Paket erlauben. Die genaue Bezeichnung hängt von der QTS-Version ab. Der aktuelle Build enthält keinen Signierungsschritt.
@@ -80,12 +87,12 @@ Bei einem Upgrade bleibt die Konfiguration unter `/etc/config/GoogleCalendarBack
 ## Einrichtung und Bedienung
 
 1. In Google Kalender am Desktop den gewünschten Kalender unter **Einstellungen → Einstellungen für meine Kalender → Kalender integrieren** öffnen und die **geheime Adresse im iCal-Format** kopieren.
-2. In der App **+ Kalender** anklicken, einen Namen und die private iCal-Adresse eintragen und direkt in dieser Zeile **Speichern** wählen. Weitere Kalender genauso hinzufügen. Ungespeicherte andere Zeilen hindern das einzelne Speichern nicht.
-3. Einen vorhandenen Kalender ändern: Den Namen anpassen oder eine neue private iCal-Adresse eingeben und in seiner Zeile **Speichern** anklicken. Bei unveränderter Adresse das Feld leer lassen; die gespeicherte Adresse bleibt erhalten und wird aus Sicherheitsgründen nicht an den Browser zurückgegeben.
-4. Unter **Sicherung** eine QNAP-Freigabe und einen Unterordner über **Durchsuchen…** als Ziel wählen, die tägliche Uhrzeit und Aufbewahrungsdauer einstellen und **Einstellungen speichern** anklicken.
+2. Unter der Liste **Kalender hinzufügen** wählen, Namen und private iCal-Adresse eingeben und **Speichern** anklicken.
+3. Rechts neben einem Kalender **Bearbeiten** wählen. Zum Umbenennen das Adressfeld leer lassen. Die gespeicherte Adresse bleibt erhalten und wird nicht an den Browser übermittelt.
+4. Unter **Sicherung → Bearbeiten** eine QNAP-Freigabe und einen Unterordner über **Durchsuchen…** als Ziel wählen, die tägliche Uhrzeit und Aufbewahrungsdauer einstellen und **Einstellungen speichern** anklicken.
 5. Mit **Jetzt sichern** einen Lauf auslösen. Oben erscheinen Status, Zeitpunkt und Ergebnis der letzten Sicherung.
 
-Der Papierkorb entfernt eine Kalenderzeile zunächst aus der Oberfläche. **Erst „Einstellungen speichern“ übernimmt die Löschung dauerhaft.** Diese Schaltfläche speichert die gesamte Kalenderliste und die Sicherungseinstellungen; unvollständige Kalenderzeilen können dabei zu einer Validierungsfehlermeldung führen. Kalendernamen müssen auch nach Umwandlung in Dateinamen eindeutig sein (beispielsweise kollidieren `Privat!` und `Privat?`).
+**Bearbeiten → Entfernen** entfernt eine Kalenderzeile zunächst aus der Oberfläche. **Erst „Sicherung → Bearbeiten → Einstellungen speichern“ übernimmt die Löschung dauerhaft.** Diese Schaltfläche speichert die gesamte Kalenderliste und die Sicherungseinstellungen. Kalendernamen müssen auch nach Umwandlung in Dateinamen eindeutig sein (beispielsweise kollidieren `Privat!` und `Privat?`).
 
 Behandle die geheime iCal-Adresse wie ein Passwort: Wer sie besitzt, kann den Kalender lesen.
 
@@ -149,7 +156,7 @@ Der gewählte Node-Build muss zur glibc-Version des QNAP passen. Die Paketvorber
 
 ## Veröffentlichungsstand
 
-**1.0.4 ergänzt den gewünschten Sicherungsverlauf auf Basis von 1.0.3.** Die Laufzeit bleibt erhalten. [Release-Hinweise für 1.0.4](docs/releases/1.0.4.md) und [Changelog](CHANGELOG.md) beschreiben die Änderungen und die noch erforderliche NAS-Prüfung. Die [Release-Vorbereitung](docs/RELEASING.md) beschreibt Paketprüfung und Freigabe. GitHub ist der Veröffentlichungsweg; die Installation erfolgt manuell über das QNAP App Center. Für die vom Nutzer ausdrücklich beauftragten Versionen 1.0.1 bis 1.0.4 erfolgt die Veröffentlichung nach erfolgreicher Build-/Paketprüfung automatisch; andere neue Versionen bleiben zunächst Entwürfe.
+[Release-Hinweise für 1.0.6](docs/releases/1.0.6.md) · [Changelog](CHANGELOG.md) · [Paketprüfung](docs/RELEASING.md)
 
 Fehler können über [GitHub Issues](https://github.com/kulmi84/Google-Calendar-Backup-for-QNAP/issues) gemeldet werden. Bitte Paketversion, NAS-Modell, QTS-Version und bereinigte Fehlermeldung angeben. Sicherheitsprobleme bitte gemäß [SECURITY.md](SECURITY.md) melden.
 
